@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Gestor Ecoponto - Smart Reciclagem</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            background-color: #0f1318;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .yt-sidebar {
+            width: 240px;
+            background-color: #161b22;
+            border-right: 1px solid #262d37;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.2s ease;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .yt-sidebar.collapsed {
+            width: 72px;
+        }
+
+        .yt-sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 18px;
+            height: 60px;
+            box-sizing: border-box;
+        }
+
+        .yt-menu-btn {
+            background: transparent;
+            border: none;
+            color: #f1f5f9;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .yt-menu-btn:hover {
+            background-color: #272e38;
+        }
+
+        .yt-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 17px;
+            color: #4ade80;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .yt-sidebar.collapsed .yt-brand span,
+        .yt-sidebar.collapsed .yt-nav-text,
+        .yt-sidebar.collapsed .yt-section-title {
+            display: none;
+        }
+
+        .yt-nav-section {
+            padding: 10px 12px;
+            border-bottom: 1px solid #262d37;
+        }
+
+        .yt-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            padding: 6px 12px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .yt-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: background 0.15s;
+        }
+
+        .yt-nav-item:hover {
+            background-color: #242b35;
+        }
+
+        .yt-nav-item.active {
+            background-color: #27323f;
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .yt-nav-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .yt-main {
+            flex: 1;
+            padding: 24px 32px;
+            max-width: 1200px;
+        }
+
+        .ecoponto-banner {
+            background: linear-gradient(135deg, #166534, #14532d);
+            border: 1px solid #22c55e44;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .ecoponto-banner h1 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            color: #ffffff;
+        }
+
+        .ecoponto-banner p {
+            margin: 0;
+            color: #bbf7d0;
+            font-size: 14px;
+        }
+
+        .badge-exclusivo {
+            background-color: #052e16;
+            color: #4ade80;
+            border: 1px solid #4ade8055;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background-color: #161b22;
+            border: 1px solid #262d37;
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+
+        .kpi-card span {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .kpi-card strong {
+            display: block;
+            font-size: 26px;
+            color: #4ade80;
+            margin-top: 6px;
+        }
+
+        .panel-card {
+            background-color: #161b22;
+            border: 1px solid #262d37;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .panel-card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid #262d37;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #262d37;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .status-ok {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .status-pendente {
+            color: #facc15;
+            font-weight: 600;
+        }
+
+        .status-rejeitado {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .audit-form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .audit-select {
+            background-color: #0f1318;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+
+        .btn-aprovar {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-aprovar:hover {
+            background-color: #15803d;
+        }
+
+        .btn-penalizar {
+            background-color: #991b1b;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-penalizar:hover {
+            background-color: #b91c1c;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-grid input {
+            background-color: #0f1318;
+            border: 1px solid #334155;
+            color: #ffffff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .secao-view {
+            display: none;
+        }
+
+        .secao-view.ativa {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra Lateral Estilo YouTube -->
+    <aside class="yt-sidebar" id="ytSidebar">
+        <div class="yt-sidebar-header">
+            <button class="yt-menu-btn" onclick="toggleSidebar()" title="Recolher/Expandir menu">☰</button>
+            <div class="yt-brand">
+                🌱 <span>SmartGestor</span>
+            </div>
+        </div>
+
+        <!-- Bloco Principal -->
+        <div class="yt-nav-section">
+            <button class="yt-nav-item active" onclick="mudarAba('visao-geral', this)">
+                <span class="yt-nav-icon">🏠</span>
+                <span class="yt-nav-text">Início</span>
+            </button>
+            <button class="yt-nav-item" onclick="mudarAba('depositos', this)">
+                <span class="yt-nav-icon">♻️</span>
+                <span class="yt-nav-text">Solicitações & Depósitos</span>
+            </button>
+            <button class="yt-nav-item" onclick="mudarAba('resgates', this)">
+                <span class="yt-nav-icon">🎁</span>
+                <span class="yt-nav-text">Benefícios Resgatados</span>
+            </button>
+            <button class="yt-nav-item" onclick="mudarAba('catalogo', this)">
+                <span class="yt-nav-icon">🏷️</span>
+                <span class="yt-nav-text">Cadastrar Benefícios</span>
+            </button>
+            <button class="yt-nav-item" onclick="mudarAba('equipe', this)">
+                <span class="yt-nav-icon">👥</span>
+                <span class="yt-nav-text">Equipe & Minha Conta</span>
+            </button>
+        </div>
+
+        <!-- Bloco Auditoria Rápida -->
+        <div class="yt-nav-section">
+            <div class="yt-section-title">Validação de Pontos ›</div>
+            <button class="yt-nav-item" onclick="filtrarStatus('Pendente')">
+                <span class="yt-nav-icon">⏳</span>
+                <span class="yt-nav-text">Pendentes ({{ metricas.total_pendentes }})</span>
+            </button>
+            <button class="yt-nav-item" onclick="filtrarStatus('Aprovado')">
+                <span class="yt-nav-icon">✅</span>
+                <span class="yt-nav-text">Aprovados no Local</span>
+            </button>
+            <button class="yt-nav-item" onclick="filtrarStatus('Rejeitado')">
+                <span class="yt-nav-icon">⚠️</span>
+                <span class="yt-nav-text">Rejeitados / Recusados</span>
+            </button>
+        </div>
+
+        <!-- Bloco Unidade Vinculada -->
+        <div class="yt-nav-section" style="border-bottom: none; margin-top: auto;">
+            <div class="yt-section-title">Gestor Logado</div>
+            <div class="yt-nav-item" style="cursor: default;">
+                <span class="yt-nav-icon">👤</span>
+                <span class="yt-nav-text" style="font-size: 13px; color: #cbd5e1;">
+                    {{ session.admin_nome }}
+                </span>
+            </div>
+            <a href="{{ url_for('sair') }}" class="yt-nav-item" style="color: #f87171;">
+                <span class="yt-nav-icon">🚪</span>
+                <span class="yt-nav-text">Sair do Painel</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="yt-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alerta alerta-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Cabeçalho do Ecoponto -->
+        <div class="ecoponto-banner">
+            <div>
+                <h1>🏢 {{ ecoponto.Nome_Local }}</h1>
+                <p>CNPJ: {{ ecoponto.CNPJ }} • Endereço: {{ ecoponto.Endereco }}</p>
+            </div>
+            <span class="badge-exclusivo">👥 {{ equipe_admins|length }} Gestor(es) na Unidade</span>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span>Aguardando Validação</span>
+                <strong style="color: #facc15;">{{ metricas.total_pendentes }}</strong>
+            </div>
+            <div class="kpi-card">
+                <span>Volume Validado (Kg)</span>
+                <strong>{{ "%.2f"|format(metricas.peso_valido) }} kg</strong>
+            </div>
+            <div class="kpi-card">
+                <span>EcoPontos Liberados Válidos</span>
+                <strong>{{ metricas.pontos_distribuidos }} pts</strong>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 1: DEPÓSITOS E VALIDAÇÃO DO GESTOR -->
+        <div id="secao-depositos" class="panel-card secao-view ativa">
+            <h2>♻️ Conferência de Depósitos & Liberação de Pontos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Cidadão (CPF)</th>
+                        <th>Material</th>
+                        <th>Peso</th>
+                        <th>Pontos</th>
+                        <th>Status</th>
+                        <th>Decisão do Gestor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in depositos %}
+                    <tr class="linha-deposito" data-status="{{ d.Status_Validacao }}">
+                        <td>{{ d.Data_Hora.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td><strong>{{ d.Nome_Cidadao }}</strong><br><small style="color:#94a3b8">{{ d.CPF_Cidadao }}</small></td>
+                        <td>{{ d.Nome_Material }}</td>
+                        <td>{{ "%.2f"|format(d.Peso_Kg) }} kg</td>
+                        <td>+{{ d.Pontos_Gerados }} pts</td>
+                        <td>
+                            {% if d.Status_Validacao == 'Pendente' %}
+                                <span class="status-pendente">⏳ Pendente</span>
+                            {% elif d.Status_Validacao == 'Aprovado' %}
+                                <span class="status-ok">✔ Aprovado</span>
+                            {% else %}
+                                <span class="status-rejeitado">✖ {{ d.Status_Validacao }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if d.Status_Validacao == 'Pendente' %}
+                            <div class="audit-form">
+                                <form method="POST" action="{{ url_for('aprovar_deposito', id_descarte=d.ID_Descarte) }}">
+                                    <button type="submit" class="btn-aprovar">✅ Aprovar (+{{ d.Pontos_Gerados }} pts)</button>
+                                </form>
+                                <form class="audit-form" method="POST" action="{{ url_for('invalidar_deposito', id_descarte=d.ID_Descarte) }}">
+                                    <select name="motivo" class="audit-select">
+                                        <option value="Material contaminado">Contaminado</option>
+                                        <option value="Categoria incorreta">Categoria errada</option>
+                                        <option value="Peso divergente">Peso divergente</option>
+                                    </select>
+                                    <button type="submit" class="btn-penalizar">Recusar</button>
+                                </form>
+                            </div>
+                            {% elif d.Status_Validacao == 'Aprovado' %}
+                            <form class="audit-form" method="POST" action="{{ url_for('invalidar_deposito', id_descarte=d.ID_Descarte) }}">
+                                <select name="motivo" class="audit-select">
+                                    <option value="Lixo de má qualidade / contaminado">Má qualidade</option>
+                                    <option value="Categoria de material incorreta">Categoria errada</option>
+                                    <option value="Peso divergente na balança">Peso divergente</option>
+                                </select>
+                                <button type="submit" class="btn-penalizar">Estornar Pontos</button>
+                            </form>
+                            {% else %}
+                                <small style="color:#94a3b8">Encerrado</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" style="text-align:center; color:#94a3b8;">Nenhum depósito registrado neste Ecoponto ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEÇÃO 2: BENEFÍCIOS RESGATADOS NO ECOPONTO -->
+        <div id="secao-resgates" class="panel-card secao-view ativa">
+            <h2>🎁 Benefícios Resgatados nesta Unidade</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Voucher / Data</th>
+                        <th>Cidadão (CPF)</th>
+                        <th>Benefício / Parceiro</th>
+                        <th>Pontos</th>
+                        <th>Status</th>
+                        <th>Controle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resgates %}
+                    <tr>
+                        <td>
+                            <strong>#ECO-{{ "%04d"|format(r.ID_Resgate) }}</strong><br>
+                            <small style="color:#94a3b8">{{ r.Data_Resgate.strftime('%d/%m/%Y %H:%M') }}</small>
+                        </td>
+                        <td><strong>{{ r.Nome_Cidadao }}</strong><br><small style="color:#94a3b8">{{ r.CPF_Cidadao }}</small></td>
+                        <td>{{ r.Nome_Beneficio }} <small style="color:#94a3b8">({{ r.Parceiro }})</small></td>
+                        <td>-{{ r.Pontos_Gastos }} pts</td>
+                        <td>
+                            {% if r.Status_Resgate in ('Disponível', 'Concluído') %}
+                                <span class="status-ok">✔ Disponível</span>
+                            {% elif r.Status_Resgate == 'Utilizado' %}
+                                <span style="color:#38bdf8; font-weight:600;">🎟️ Utilizado pelo Cidadão</span>
+                            {% else %}
+                                <span class="status-rejeitado">✖ {{ r.Status_Resgate }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.Status_Resgate in ('Disponível', 'Concluído') %}
+                            <form class="audit-form" method="POST" action="{{ url_for('estornar_resgate', id_resgate=r.ID_Resgate) }}">
+                                <input type="hidden" name="motivo" value="Irregularidade no descarte">
+                                <button type="submit" class="btn-penalizar">Cancelar Benefício</button>
+                            </form>
+                            {% else %}
+                                <small style="color:#94a3b8">—</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align:center; color:#94a3b8;">Nenhum benefício resgatado neste Ecoponto ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEÇÃO 3: CADASTRAR NOVOS BENEFÍCIOS -->
+        <div id="secao-catalogo" class="panel-card secao-view">
+            <h2>🏷️ Cadastrar Novo Benefício para Cidadãos</h2>
+            <form method="POST" action="{{ url_for('cadastrar_beneficio') }}">
+                <div class="form-grid">
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Estabelecimento Parceiro:</label>
+                        <input type="text" name="parceiro" placeholder="Ex: Mercado Bom Preço" required>
+                    </div>
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Descrição do Benefício:</label>
+                        <input type="text" name="descricao" placeholder="Ex: Vale-compras de R$ 15,00" required>
+                    </div>
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Custo em EcoPontos:</label>
+                        <input type="number" min="10" step="5" name="custo_pontos" placeholder="Ex: 120" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-aprovar" style="padding: 10px 18px; font-size: 14px;">➕ Publicar Benefício</button>
+            </form>
+
+            <h3 style="margin-top:24px; font-size:16px; color:#cbd5e1;">Catálogo Atual Disponível</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parceiro</th>
+                        <th>Benefício</th>
+                        <th>Custo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in recompensas %}
+                    <tr>
+                        <td><strong>{{ rec.Parceiro }}</strong></td>
+                        <td>{{ rec.Descricao_Beneficio }}</td>
+                        <td class="status-ok">{{ rec.Custo_em_Pontos }} pts</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEÇÃO 4: EQUIPE DO ECOPONTO & MINHA CONTA -->
+        <div id="secao-equipe" class="panel-card secao-view">
+            <h2>👥 Administradores Vinculados ao {{ ecoponto.Nome_Local }}</h2>
+            <p style="color:#94a3b8; font-size:13px; margin-bottom:14px;">
+                Administradores são desativados (em vez de excluídos) para manter a rastreabilidade das auditorias da unidade.
+            </p>
+            <table style="margin-bottom: 28px;">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adm in equipe_admins %}
+                    <tr>
+                        <td>
+                            <strong>{{ adm.Nome }}</strong>
+                            {% if adm.Email == session.admin_email %}
+                                <small style="color:#38bdf8;">(Você)</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ adm.Email }}</td>
+                        <td>
+                            {% if adm.Ativo == 1 %}
+                                <span class="status-ok">● Ativo</span>
+                            {% else %}
+                                <span class="status-rejeitado">● Desativado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if adm.Ativo == 1 %}
+                                <form method="POST" action="{{ url_for('alterar_status_admin') }}" onsubmit="return confirm('Deseja desativar o acesso de {{ adm.Nome }}?');">
+                                    <input type="hidden" name="email_alvo" value="{{ adm.Email }}">
+                                    <input type="hidden" name="novo_ativo" value="0">
+                                    <button type="submit" class="btn-penalizar">Desativar Conta</button>
+                                </form>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('alterar_status_admin') }}">
+                                    <input type="hidden" name="email_alvo" value="{{ adm.Email }}">
+                                    <input type="hidden" name="novo_ativo" value="1">
+                                    <button type="submit" class="btn-aprovar">Reativar Conta</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2>⚙️ Alterar Meus Dados (Nome / Senha)</h2>
+            <form method="POST" action="{{ url_for('atualizar_perfil_admin') }}">
+                <div class="form-grid">
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Meu Nome:</label>
+                        <input type="text" name="novo_nome" value="{{ session.admin_nome }}" required>
+                    </div>
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Nova Senha (opcional):</label>
+                        <input type="password" name="nova_senha" placeholder="Deixe vazio para manter">
+                    </div>
+                    <div>
+                        <label style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Senha Atual (confirmação):</label>
+                        <input type="password" name="senha_atual" placeholder="Digite sua senha atual" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-aprovar" style="padding: 10px 18px; font-size: 14px;">💾 Salvar Alterações</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('ytSidebar').classList.toggle('collapsed');
+        }
+
+        function mudarAba(aba, botao) {
+            document.querySelectorAll('.yt-nav-item').forEach(el => el.classList.remove('active'));
+            botao.classList.add('active');
+
+            const secDepositos = document.getElementById('secao-depositos');
+            const secResgates = document.getElementById('secao-resgates');
+            const secCatalogo = document.getElementById('secao-catalogo');
+            const secEquipe = document.getElementById('secao-equipe');
+
+            secDepositos.classList.remove('ativa');
+            secResgates.classList.remove('ativa');
+            secCatalogo.classList.remove('ativa');
+            secEquipe.classList.remove('ativa');
+
+            document.querySelectorAll('.linha-deposito').forEach(tr => tr.style.display = '');
+
+            if (aba === 'visao-geral') {
+                secDepositos.classList.add('ativa');
+                secResgates.classList.add('ativa');
+            } else if (aba === 'depositos') {
+                secDepositos.classList.add('ativa');
+            } else if (aba === 'resgates') {
+                secResgates.classList.add('ativa');
+            } else if (aba === 'catalogo') {
+                secCatalogo.classList.add('ativa');
+            } else if (aba === 'equipe') {
+                secEquipe.classList.add('ativa');
+            }
+        }
+
+        function filtrarStatus(filtro) {
+            document.getElementById('secao-depositos').classList.add('ativa');
+            document.getElementById('secao-resgates').classList.remove('ativa');
+            document.getElementById('secao-catalogo').classList.remove('ativa');
+            document.getElementById('secao-equipe').classList.remove('ativa');
+
+            document.querySelectorAll('.linha-deposito').forEach(tr => {
+                const st = tr.getAttribute('data-status');
+                if (filtro === 'Rejeitado') {
+                    tr.style.display = (st.includes('Rejeitado') || st.includes('Recusado')) ? '' : 'none';
+                } else {
+                    tr.style.display = st.includes(filtro) ? '' : 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

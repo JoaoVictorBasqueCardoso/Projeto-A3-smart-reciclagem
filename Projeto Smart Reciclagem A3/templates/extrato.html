@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Reciclagem - Meu Extrato Eco</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            align-items: flex-start;
+            padding: 30px 16px;
+        }
+        .bank-container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2a323d;
+            padding: 18px 24px;
+            border-radius: 14px;
+            border: 2px solid #3b4754;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .top-bar h2 {
+            color: #66bb6a;
+            font-size: 22px;
+        }
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn-sair {
+            background-color: #3b4754;
+            color: #f1f5f9;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .balance-label {
+            font-size: 16px;
+            color: #dcfce7;
+            margin-bottom: 6px;
+        }
+        .balance-value {
+            font-size: 40px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .grid-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .panel-card {
+            background-color: #2a323d;
+            border: 2px solid #3b4754;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .panel-card h3 {
+            color: #f1f5f9;
+            font-size: 19px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #3b4754;
+            padding-bottom: 10px;
+        }
+        select {
+            background-color: #1e242b;
+            border: 2px solid #475569;
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .extrato-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .extrato-item {
+            background-color: #1e242b;
+            border: 1px solid #3b4754;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .extrato-info strong {
+            display: block;
+            font-size: 17px;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+        .extrato-info span {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .valor-positivo {
+            color: #4ade80;
+            font-size: 18px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .valor-pendente {
+            color: #facc15;
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .valor-recusado {
+            color: #94a3b8;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+        .valor-negativo {
+            color: #f87171;
+            font-size: 18px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .voucher-acoes {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+        .btn-usar-beneficio {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-usar-beneficio:hover {
+            background-color: #15803d;
+        }
+        .badge-usado {
+            background-color: #334155;
+            color: #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .badge-voucher {
+            background-color: #0f172a;
+            color: #38bdf8;
+            border: 1px solid #0284c7;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .danger-zone {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #7f1d1d;
+        }
+        .btn-excluir {
+            background-color: #991b1b;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-excluir:hover {
+            background-color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <main class="bank-container">
+        <!-- Cabeçalho -->
+        <header class="top-bar">
+            <div>
+                <h2>🌱 Smart Reciclagem</h2>
+                <p style="color: #cbd5e1; font-size: 15px;">Olá, <strong>{{ cidadao.Nome }}</strong> (CPF: {{ cidadao.CPF }})</p>
+            </div>
+            <div class="top-actions">
+                <a href="#secao-conta" class="btn-sair" style="background-color: #1e293b; border: 1px solid #475569;">⚙️ Minha Conta</a>
+                <a href="/sair" class="btn-sair">Sair</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alerta alerta-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Card de Saldo Estilo Banco -->
+        <section class="balance-card">
+            <div>
+                <div class="balance-label">Saldo Aprovado em Conta</div>
+                <div class="balance-value">{{ cidadao.Saldo_Pontos }} <span style="font-size: 20px; font-weight: 600;">EcoPontos</span></div>
+            </div>
+            <div style="text-align: right; color: #dcfce7; font-size: 15px;">
+                <div>Solicitações de Depósito: <strong>{{ descartes|length }}</strong></div>
+                <div>Benefícios Resgatados: <strong>{{ resgates|length }}</strong></div>
+            </div>
+        </section>
+
+        <!-- Ações Rápidas: Solicitar Depósito ou Trocar Pontos -->
+        <div class="grid-actions">
+            <!-- Solicitar Depósito -->
+            <section class="panel-card">
+                <h3>♻️ Solicitar Depósito de Resíduo</h3>
+                <form method="POST" action="/depositar">
+                    <div class="input-group">
+                        <label for="id_ponto">Ponto de Coleta:</label>
+                        <select name="id_ponto" id="id_ponto" required>
+                            {% for p in ecopontos %}
+                                <option value="{{ p.ID_Ponto }}">{{ p.Nome_Local }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="id_categoria">Tipo de Material:</label>
+                        <select name="id_categoria" id="id_categoria" required>
+                            {% for c in categorias %}
+                                <option value="{{ c.ID_Categoria }}">{{ c.Descricao }} ({{ c.Pontos_por_Kg }} pts/kg)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="peso_kg">Peso Depositado (em Kg):</label>
+                        <input type="number" step="0.1" min="0.1" name="peso_kg" id="peso_kg" placeholder="Ex: 2.5" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Enviar Solicitação de Pontos</button>
+                </form>
+            </section>
+
+            <!-- Trocar Pontos -->
+            <section class="panel-card">
+                <h3>🎁 Trocar EcoPontos</h3>
+                <form method="POST" action="/resgatar">
+                    <div class="input-group">
+                        <label for="id_recompensa">Escolha o Benefício:</label>
+                        <select name="id_recompensa" id="id_recompensa" required>
+                            {% for r in recompensas %}
+                                <option value="{{ r.ID_Recompensa }}">{{ r.Parceiro }} - {{ r.Descricao_Beneficio }} ({{ r.Custo_em_Pontos }} pts)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 16px;">
+                        Após resgatar, clique em <strong>Usar Benefício</strong> no seu extrato para gerar o voucher antes de ir ao estabelecimento.
+                    </p>
+                    <button type="submit" class="submit-btn" style="background-color: #0284c7;">Resgatar Benefício</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Meus Benefícios / Vouchers -->
+        <section class="panel-card">
+            <h3>🎟️ Meus Benefícios & Vouchers</h3>
+            <div class="extrato-lista">
+                {% for r in resgates %}
+                    <div class="extrato-item">
+                        <div class="extrato-info">
+                            <strong>{{ r.Descricao_Beneficio }} ({{ r.Parceiro }})</strong>
+                            <span>
+                                Voucher: <span class="badge-voucher">#ECO-{{ "%04d"|format(r.ID_Resgate) }}</span>
+                                • 🕒 {{ r.Data_Formatada }} • <strong>-{{ r.Pontos_Utilizados }} pts</strong>
+                            </span>
+                        </div>
+                        <div class="voucher-acoes">
+                            {% if r.Status_Resgate in ('Disponível', 'Concluído') %}
+                                <form method="POST" action="{{ url_for('usar_beneficio', id_resgate=r.ID_Resgate) }}">
+                                    <button type="submit" class="btn-usar-beneficio">✅ Usar Benefício</button>
+                                </form>
+                            {% elif r.Status_Resgate == 'Utilizado' %}
+                                <span class="badge-usado">✔ Voucher Utilizado</span>
+                            {% else %}
+                                <span class="valor-negativo" style="font-size: 14px;">✖ {{ r.Status_Resgate }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <p style="color: #94a3b8; text-align: center; padding: 12px;">
+                        Você ainda não resgatou nenhum benefício.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Extrato de Depósitos -->
+        <section class="panel-card">
+            <h3>📄 Histórico de Depósitos</h3>
+            <div class="extrato-lista">
+                {% for d in descartes %}
+                    <div class="extrato-item">
+                        <div class="extrato-info">
+                            <strong>Depósito de {{ d.Material }} ({{ d.Peso_Kg }} kg)</strong>
+                            <span>📍 {{ d.Ecoponto }} • 🕒 {{ d.Data_Formatada }} • Status: <strong>{{ d.Status_Qualidade }}</strong></span>
+                        </div>
+                        {% if d.Status_Qualidade == 'Aprovado' %}
+                            <div class="valor-positivo">+ {{ d.Pontos_Ganhos }} pts</div>
+                        {% elif d.Status_Qualidade == 'Pendente' %}
+                            <div class="valor-pendente">⏳ +{{ d.Pontos_Ganhos }} pts (Aguardando)</div>
+                        {% else %}
+                            <div class="valor-recusado">+ {{ d.Pontos_Ganhos }} pts</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p style="color: #94a3b8; text-align: center; padding: 20px;">
+                        Nenhuma solicitação de depósito registrada ainda.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Configurações da Conta (Alterar Nome/Senha e Excluir Conta) -->
+        <section id="secao-conta" class="panel-card">
+            <h3>⚙️ Configurações da Minha Conta</h3>
+            <form method="POST" action="{{ url_for('atualizar_perfil_cidadao') }}">
+                <div class="input-group">
+                    <label for="novo_nome">Alterar Nome:</label>
+                    <input type="text" id="novo_nome" name="novo_nome" value="{{ cidadao.Nome }}" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="nova_senha">Nova Senha (deixe em branco se não quiser mudar):</label>
+                    <input type="password" id="nova_senha" name="nova_senha" placeholder="Digite a nova senha">
+                </div>
+
+                <div class="input-group">
+                    <label for="senha_atual">Senha Atual (obrigatório para confirmar):</label>
+                    <input type="password" id="senha_atual" name="senha_atual" placeholder="Digite sua senha atual" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Salvar Alterações</button>
+            </form>
+
+            <div class="danger-zone">
+                <h4 style="color: #f87171; margin-bottom: 8px;">Excluir Conta Permanentemente</h4>
+                <p style="color: #94a3b8; font-size: 14px; margin-bottom: 12px;">
+                    Atenção: todos os seus EcoPontos, vouchers e histórico de depósitos serão apagados sem possibilidade de recuperação.
+                </p>
+                <form method="POST" action="{{ url_for('excluir_conta_cidadao') }}" onsubmit="return confirm('Tem certeza absoluta que deseja excluir sua conta e perder seus EcoPontos?');">
+                    <div class="input-group">
+                        <input type="password" name="senha_confirmacao" placeholder="Confirme sua senha para excluir a conta" required>
+                    </div>
+                    <button type="submit" class="btn-excluir">🗑️ Excluir Minha Conta</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

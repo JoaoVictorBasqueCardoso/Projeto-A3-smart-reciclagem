@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Reciclagem - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="login-card">
+        <header class="login-header">
+            <h1>Smart Reciclagem</h1>
+            <p>Selecione o seu perfil para acessar ao sistema</p>
+        </header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alerta alerta-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+        <div class="role-selector" role="group" aria-label="Seleção de perfil de acesso">
+            <button type="button" id="btnCidadao" class="role-btn active" onclick="selecionarPerfilLogin('cidadao')">
+                🌱 Cidadão
+            </button>
+            <button type="button" id="btnAdmin" class="role-btn" onclick="selecionarPerfilLogin('admin')">
+                🏢 Admin Ponto de Coleta
+            </button>
+        </div>
+
+        <form method="POST" action="/">
+            <input type="hidden" name="perfil" id="perfilInput" value="cidadao">
+
+            <div class="input-group">
+                <label for="usuario" id="lblUsuario">CPF ou E-mail do Cidadão:</label>
+                <input type="text" id="usuario" name="usuario" placeholder="Ex: 123.456.789-00" required>
+            </div>
+
+            <div class="input-group hidden" id="campoCNPJ">
+                <label for="cnpj">CNPJ do Ponto de Coleta:</label>
+                <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0001-00">
+            </div>
+
+            <div class="input-group">
+                <label for="senha">Senha de Acesso:</label>
+                <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+            </div>
+
+            <button type="submit" class="submit-btn" id="btnEntrar">Entrar no Sistema</button>
+        </form>
+
+        <footer class="login-footer">
+            <a href="/cadastro">Não tem conta? Cadastre-se aqui</a>
+        </footer>
+    </main>
+
+    <script>
+        function selecionarPerfilLogin(perfil) {
+            document.getElementById('perfilInput').value = perfil;
+            const btnCidadao = document.getElementById('btnCidadao');
+            const btnAdmin = document.getElementById('btnAdmin');
+            const lblUsuario = document.getElementById('lblUsuario');
+            const campoCNPJ = document.getElementById('campoCNPJ');
+            const inputCNPJ = document.getElementById('cnpj');
+
+            if (perfil === 'cidadao') {
+                btnCidadao.classList.add('active');
+                btnAdmin.classList.remove('active');
+                lblUsuario.textContent = 'CPF ou E-mail do Cidadão:';
+                campoCNPJ.classList.add('hidden');
+                inputCNPJ.required = false;
+            } else {
+                btnAdmin.classList.add('active');
+                btnCidadao.classList.remove('active');
+                lblUsuario.textContent = 'E-mail do Administrador:';
+                campoCNPJ.classList.remove('hidden');
+                inputCNPJ.required = true;
+            }
+        }
+    </script>
+</body>
+</html>

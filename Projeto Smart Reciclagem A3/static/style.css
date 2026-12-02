@@ -1,0 +1,174 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Fundo em tom cinza-chumbo escuro (suave para a vista) */
+body {
+    background-color: #1e242b;
+    color: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Card centralizado com contraste elevado */
+.login-card {
+    background-color: #2a323d;
+    border: 2px solid #3b4754;
+    border-radius: 16px;
+    padding: 35px 30px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Título em Verde Eco com boa visibilidade */
+.login-header h1 {
+    color: #66bb6a;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Texto de instrução grande e legível para idosos */
+.login-header p {
+    color: #cbd5e1;
+    font-size: 16px;
+}
+
+/* Botões de Alternância de Perfil */
+.role-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    background-color: #1e242b;
+    padding: 6px;
+    border-radius: 10px;
+}
+
+.role-btn {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.role-btn:hover:not(.active) {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+/* Contraste elevado (5.1:1) no perfil ativo */
+.role-btn.active {
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+/* Campos de Texto com letras e bordas grandes */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+label {
+    color: #f1f5f9;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+input {
+    background-color: #1e242b;
+    border: 2px solid #475569;
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+input:focus {
+    border-color: #66bb6a;
+    box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.25);
+}
+
+/* Botão Principal */
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    background-color: #2e7d32;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.25s ease;
+}
+
+.submit-btn:hover {
+    background-color: #1b5e20;
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.login-footer a {
+    color: #81c784;
+    font-size: 15px;
+    text-decoration: underline;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.login-footer a:hover {
+    color: #a5d6a7;
+}
+
+/* Anel de foco visível para navegação via teclado */
+.role-btn:focus-visible,
+.submit-btn:focus-visible,
+.login-footer a:focus-visible {
+    outline: 3px solid #81c784;
+    outline-offset: 2px;
+}
+
+.hidden {
+    display: none !important;
+}
+.alerta {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    text-align: center;
+    color: #ffffff;
+}
+.alerta-sucesso { background-color: #1b5e20; }
+.alerta-erro { background-color: #7f1d1d; }

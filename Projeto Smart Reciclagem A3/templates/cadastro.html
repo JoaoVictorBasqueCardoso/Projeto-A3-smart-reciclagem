@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Reciclagem - Cadastro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        select {
+            background-color: #1e242b;
+            border: 2px solid #475569;
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            width: 100%;
+        }
+        .sub-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .sub-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #1e242b;
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .sub-btn.active {
+            background-color: #1b5e20;
+            border-color: #4ade80;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <header class="login-header">
+            <h1>Criar Conta</h1>
+            <p>Escolha o tipo de cadastro no Smart Reciclagem</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="padding: 12px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; text-align: center; background-color: #7f1d1d; color: #fff;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="role-selector">
+            <button type="button" id="btnCadCidadao" class="role-btn active" onclick="mudarTipoCadastro('cidadao')">
+                🌱 Sou Cidadão
+            </button>
+            <button type="button" id="btnCadAdmin" class="role-btn" onclick="mudarTipoCadastro('admin')">
+                🏢 Sou Ecoponto / Admin
+            </button>
+        </div>
+
+        <form method="POST" action="/cadastro">
+            <input type="hidden" name="tipo_cadastro" id="tipoCadastroInput" value="cidadao">
+            <input type="hidden" name="modo_ecoponto" id="modoEcopontoInput" value="existente">
+
+            <div class="input-group">
+                <label for="cadNome" id="lblCadNome">Nome Completo:</label>
+                <input type="text" id="cadNome" name="nome" placeholder="Digite seu nome completo" required>
+            </div>
+
+            <div class="input-group" id="grupoCPF">
+                <label for="cadCPF">CPF:</label>
+                <input type="text" id="cadCPF" name="cpf" placeholder="000.000.000-00" required>
+            </div>
+
+            <!-- Bloco Exclusivo para Admin: Vincular a Ecoponto Existente ou Criar Novo -->
+            <div class="hidden" id="blocoAdminEcoponto">
+                <div class="sub-selector">
+                    <button type="button" id="btnEcoExistente" class="sub-btn active" onclick="mudarModoEcoponto('existente')">
+                        📍 Ecoponto já cadastrado
+                    </button>
+                    <button type="button" id="btnEcoNovo" class="sub-btn" onclick="mudarModoEcoponto('novo')">
+                        ➕ Cadastrar nova unidade
+                    </button>
+                </div>
+
+                <div class="input-group" id="grupoEcopontoExistente">
+                    <label for="id_ponto_existente">Selecione a Unidade do Ecoponto:</label>
+                    <select name="id_ponto_existente" id="id_ponto_existente">
+                        {% for p in ecopontos %}
+                            <option value="{{ p.ID_Ponto }}">{{ p.Nome_Local }} — CNPJ: {{ p.CNPJ }} ({{ p.Endereco }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="hidden" id="grupoNovoEcoponto">
+                    <div class="input-group">
+                        <label for="cadCNPJ">CNPJ do Novo Ponto de Coleta:</label>
+                        <input type="text" id="cadCNPJ" name="cnpj" placeholder="00.000.000/0001-00">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cadLocal">Nome do Ecoponto / Local:</label>
+                        <input type="text" id="cadLocal" name="nomeLocal" placeholder="Ex: Ecoponto Pinheiros">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cadEndereco">Endereço Completo:</label>
+                        <input type="text" id="cadEndereco" name="endereco" placeholder="Rua Teodoro Sampaio, 500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="cadEmail">E-mail:</label>
+                <input type="email" id="cadEmail" name="email" placeholder="seuemail@exemplo.com" required>
+            </div>
+
+            <div class="input-group">
+                <label for="cadSenha">Crie uma Senha:</label>
+                <input type="password" id="cadSenha" name="senha" placeholder="Digite uma senha" required>
+            </div>
+
+            <button type="submit" class="submit-btn" id="btnCadastrar">Concluir Cadastro de Cidadão</button>
+        </form>
+
+        <footer class="login-footer">
+            <a href="/">Já tem conta? Voltar para o Login</a>
+        </footer>
+    </main>
+
+    <script>
+        function mudarModoEcoponto(modo) {
+            document.getElementById('modoEcopontoInput').value = modo;
+            const btnExistente = document.getElementById('btnEcoExistente');
+            const btnNovo = document.getElementById('btnEcoNovo');
+            const grupoExistente = document.getElementById('grupoEcopontoExistente');
+            const grupoNovo = document.getElementById('grupoNovoEcoponto');
+
+            const inputCNPJ = document.getElementById('cadCNPJ');
+            const inputLocal = document.getElementById('cadLocal');
+            const inputEndereco = document.getElementById('cadEndereco');
+
+            if (modo === 'existente') {
+                btnExistente.classList.add('active');
+                btnNovo.classList.remove('active');
+                grupoExistente.classList.remove('hidden');
+                grupoNovo.classList.add('hidden');
+
+                inputCNPJ.required = false;
+                inputLocal.required = false;
+                inputEndereco.required = false;
+            } else {
+                btnNovo.classList.add('active');
+                btnExistente.classList.remove('active');
+                grupoNovo.classList.remove('hidden');
+                grupoExistente.classList.add('hidden');
+
+                inputCNPJ.required = true;
+                inputLocal.required = true;
+                inputEndereco.required = true;
+            }
+        }
+
+        function mudarTipoCadastro(tipo) {
+            document.getElementById('tipoCadastroInput').value = tipo;
+            const btnCidadao = document.getElementById('btnCadCidadao');
+            const btnAdmin = document.getElementById('btnCadAdmin');
+            const lblNome = document.getElementById('lblCadNome');
+            const btnCadastrar = document.getElementById('btnCadastrar');
+
+            const grupoCPF = document.getElementById('grupoCPF');
+            const inputCPF = document.getElementById('cadCPF');
+            const blocoAdmin = document.getElementById('blocoAdminEcoponto');
+
+            if (tipo === 'cidadao') {
+                btnCidadao.classList.add('active');
+                btnAdmin.classList.remove('active');
+                lblNome.textContent = 'Nome Completo:';
+                btnCadastrar.textContent = 'Concluir Cadastro de Cidadão';
+
+                grupoCPF.classList.remove('hidden');
+                inputCPF.required = true;
+
+                blocoAdmin.classList.add('hidden');
+                document.getElementById('cadCNPJ').required = false;
+                document.getElementById('cadLocal').required = false;
+                document.getElementById('cadEndereco').required = false;
+            } else {
+                btnAdmin.classList.add('active');
+                btnCidadao.classList.remove('active');
+                lblNome.textContent = 'Nome do Administrador:';
+                btnCadastrar.textContent = 'Concluir Cadastro de Administrador';
+
+                grupoCPF.classList.add('hidden');
+                inputCPF.required = false;
+
+                blocoAdmin.classList.remove('hidden');
+                mudarModoEcoponto('existente');
+            }
+        }
+    </script>
+</body>
+</html>
